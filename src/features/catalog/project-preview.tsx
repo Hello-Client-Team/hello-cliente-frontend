@@ -1,3 +1,6 @@
+"use client";
+import { useState } from "react";
+import { coverUrl } from "@/services/api";
 import {
   CalendarDays,
   Package,
@@ -34,6 +37,21 @@ export function ProjectPreview({
   project: Project;
   large?: boolean;
 }) {
+  // Projetos aprovados podem ter capa no Azure Blob Storage; sem capa (404) fica a prévia ilustrativa.
+  const [semCapa, setSemCapa] = useState(project.status !== "APPROVED");
+  if (!semCapa)
+    return (
+      <div className={`project-preview tone-${project.color} ${large ? "preview-large" : ""}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={coverUrl(project.id)}
+          alt={`Capa de ${project.title}`}
+          loading="lazy"
+          onError={() => setSemCapa(true)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", borderRadius: "inherit" }}
+        />
+      </div>
+    );
   return (
     <div
       className={`project-preview tone-${project.color} ${large ? "preview-large" : ""}`}

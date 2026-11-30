@@ -11,6 +11,8 @@ import { categories } from "@/domain/types";
 import { WorkspaceNav } from "@/components/layout/site-shell";
 import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { coverMaxBytes, coverTypes } from "@/services/api";
 const httpUrl = z
   .string()
   .url("Informe uma URL válida.")
@@ -38,6 +40,8 @@ export function ProjectForm() {
   const params = useSearchParams();
   const router = useRouter();
   const id = params.get("id");
+  const [capa, setCapa] = useState<File | null>(null);
+  const [erroCapa, setErroCapa] = useState<string>();
   const existing = projects.find(
     (p) => p.id === id && p.developerId === user?.id,
   );
@@ -74,8 +78,8 @@ export function ProjectForm() {
         features: existing?.features ?? [
           "Conheça as funcionalidades na demonstração",
         ],
-      }, !!existing);
-      toast.success("Projeto enviado para análise.");
+      }, !!existing, capa);
+      toast.success(capa ? "Projeto e capa enviados para análise." : "Projeto enviado para análise.");
       router.push("/dev/projetos/");
     } catch (e) {
       toast.error((e as Error).message);
@@ -151,6 +155,27 @@ export function ProjectForm() {
               {...form.register("demoUrl")}
               error={form.formState.errors.demoUrl?.message}
             />
+            <div className="field">
+              <label htmlFor="capa">Capa do projeto (opcional)</label>
+              <input
+                id="capa"
+                type="file"
+                accept={coverTypes.join(",")}
+                aria-describedby="capa-ajuda capa-error"
+                aria-invalid={!!erroCapa}
+                onChange={(e) => {
+                  const arquivo = e.target.files?.[0] ?? null;
+                  setErroCapa(undefined);
+                  if (arquivo && !coverTypes.includes(arquivo.type)) { setErroCapa("Use uma imagem PNG, JPEG ou WebP."); setCapa(null); return; }
+                  if (arquivo && arquivo.size > coverMaxBytes) { setErroCapa("A imagem deve ter no máximo 2 MB."); setCapa(null); return; }
+                  setCapa(arquivo);
+                }}
+              />
+              <p className="text-muted text-sm" id="capa-ajuda">
+                Aparece na vitrine depois da aprovação. Fica armazenada no Azure Blob Storage.
+              </p>
+              <p className="field-error" id="capa-error">{erroCapa}</p>
+            </div>
             <div className="flex flex-wrap justify-end gap-3 pt-3">
               <Link href="/dev/projetos/" className="button button-secondary">
                 Cancelar

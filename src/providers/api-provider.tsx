@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { DemoState, Project, User } from "@/domain/types";
-import { api, allPages, refreshSession, waitForRefresh, setAccessToken, onSessionExpired, API_URL } from "@/services/api";
+import { api, allPages, refreshSession, waitForRefresh, setAccessToken, onSessionExpired, uploadCover, API_URL } from "@/services/api";
 import { userFromDto, projectFromDto, revocationFromDto, type UserDto, type ProjectDto, type MatchDto, type RevocationDto } from "@/services/dto";
 type Registration = { name: string; whatsapp: string; password: string; businessName: string; businessSector: string; termsVersion: "1.0" };
 interface ContextValue extends DemoState {
@@ -12,7 +12,7 @@ interface ContextValue extends DemoState {
   updateUser: (body: { name: string }) => Promise<void>;
   adopt: (id: string) => Promise<string>; revoke: (id: string) => Promise<void>;
   moderate: (id: string, decision: "APPROVED" | "REJECTED", justification: string) => Promise<void>;
-  submit: (project: Project, editing?: boolean) => Promise<void>; declareDeletion: (id: string) => Promise<void>;
+  submit: (project: Project, editing?: boolean, cover?: File | null) => Promise<void>; declareDeletion: (id: string) => Promise<void>;
   oauth: (provider: "github" | "linkedin") => void; linkProvider: (provider: "github" | "linkedin") => Promise<void>;
 }
 const Context = createContext<ContextValue | null>(null);
@@ -92,7 +92,12 @@ export function ApiProvider({ children }: { children: ReactNode }) {
     adopt: async id => { const result = await api<{ redirectUrl: string }>("/merchant/matches", { method: "POST", auth: true, body: { projectId: id, termsVersion: "1.0", acceptTerms: true } }); await reload(); return result.redirectUrl; },
     revoke: id => mutate(`/merchant/matches/${id}/revoke`, { confirm: true }),
     moderate: (id, decision, justification) => mutate(`/admin/projects/${id}/moderation`, { decision, ...(justification ? { justification } : {}) }),
-    submit: (p, editing) => mutate(`/developer/projects${editing ? `/${p.id}` : ""}`, { title: p.title, category: p.category, description: p.description, productionUrl: p.productionUrl, demoUrl: p.demoUrl }, editing ? "PUT" : "POST"),
+    submit: async (p, editing, cover) => {
+      const saved = await api<{ id: string }>(`/developer/projects${editing ? `/${p.id}` : ""}`, { method: editing ? "PUT" : "POST", auth: true, body: { title: p.title, category: p.category, description: p.description, productionUrl: p.productionUrl, demoUrl: p.demoUrl } });
+      // A capa vai para o Azure Blob Storage depois que o projeto existe; falha no envio não desfaz o cadastro.
+      try { if (cover) await uploadCover(saved.id, cover); }
+      finally { await reload(); }
+    },
     declareDeletion: id => mutate(`/developer/revocations/${id}/declare`, { confirm: true }),
     oauth: provider => window.location.assign(`${API_URL}/api/v1/auth/oauth/${provider}`),
     linkProvider: async provider => { const result = await api<{ authorizationUrl: string }>(`/auth/oauth/${provider}/link`, { method: "POST", body: {}, auth: true }); window.location.assign(result.authorizationUrl); },

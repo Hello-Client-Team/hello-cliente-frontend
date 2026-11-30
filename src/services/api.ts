@@ -66,6 +66,23 @@ export async function allPages<T>(path: string, auth = false): Promise<T[]> {
     if (!result.items.length || items.length >= result.total) return items;
   }
 }
+/** URL pública da capa: a API redireciona para o Azure Blob Storage com SAS temporária (só projetos aprovados). */
+export const coverUrl = (projectId: string) => `${API_URL}/api/v1/projects/${projectId}/cover`;
+export const coverTypes = ["image/png", "image/jpeg", "image/webp"];
+export const coverMaxBytes = 2 * 1024 * 1024;
+/** Envia a capa (arquivo binário) do projeto do desenvolvedor; renova a sessão uma vez se o token expirou. */
+export async function uploadCover(projectId: string, file: File) {
+  const run = () => request(`/developer/projects/${projectId}/cover`, {
+    method: "PUT",
+    headers: { "Content-Type": file.type, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: file,
+  });
+  try { return await run(); }
+  catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401 || !await refreshSession()) throw error;
+    return run();
+  }
+}
 export function normalizePhone(value: string) {
   const digits = value.replace(/\D/g, "");
   return value.trim().startsWith("+") ? `+${digits}` : `+55${digits}`;

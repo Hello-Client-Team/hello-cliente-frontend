@@ -721,6 +721,8 @@ main {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .project-icon {
   background: var(--tone-bg);
@@ -742,6 +744,7 @@ main {
   color: #7e877b;
   min-height: 43px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 .card-footer {
   display: flex;
@@ -965,6 +968,7 @@ main {
   line-height: 1.85;
   color: var(--muted);
   margin-bottom: 28px;
+  overflow-wrap: anywhere;
 }
 .feature-list {
   list-style: none;
