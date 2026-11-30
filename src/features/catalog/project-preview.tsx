@@ -48,7 +48,7 @@ export function ProjectPreview({
           alt={`Capa de ${project.title}`}
           loading="lazy"
           onError={() => setSemCapa(true)}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", borderRadius: "inherit" }}
+          style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: "inherit" }}
         />
       </div>
     );
