@@ -33,14 +33,18 @@ export function ProjectIcon({
 export function ProjectPreview({
   project,
   large = false,
+  caption = false,
 }: {
   project: Project;
   large?: boolean;
+  /** Legenda abaixo da imagem: "Capa do sistema" ou "Ilustração da categoria do sistema". */
+  caption?: boolean;
 }) {
   // Projetos aprovados podem ter capa no Azure Blob Storage; sem capa (404) fica a prévia ilustrativa.
   const [semCapa, setSemCapa] = useState(project.status !== "APPROVED");
   if (!semCapa)
     return (
+      <>
       <div className={`project-preview tone-${project.color} ${large ? "preview-large" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -51,8 +55,11 @@ export function ProjectPreview({
           style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: "inherit" }}
         />
       </div>
+      {caption && <p className="preview-caption">Capa do sistema</p>}
+      </>
     );
   return (
+    <>
     <div
       className={`project-preview tone-${project.color} ${large ? "preview-large" : ""}`}
       aria-label={`Prévia ilustrativa de ${project.title}`}
@@ -140,5 +147,7 @@ export function ProjectPreview({
         </div>
       </div>
     </div>
+    {caption && <p className="preview-caption">Ilustração da categoria do sistema</p>}
+    </>
   );
 }

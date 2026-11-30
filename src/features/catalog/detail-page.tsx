@@ -92,10 +92,7 @@ export function DetailPage() {
       </Link>
       <div className="detail-grid">
         <div>
-          <ProjectPreview project={p} large />
-          <p className="preview-caption">
-            Ilustração da categoria do sistema
-          </p>
+          <ProjectPreview project={p} large caption />
           <section className="detail-description">
             <h2>Sobre o sistema</h2>
             <p>{p.description}</p>
@@ -194,7 +191,7 @@ export function DetailPage() {
         open={preview}
         onOpenChange={setPreview}
         title={`Conheça ${p.title}`}
-        description="Ilustração da categoria do sistema. Acesse a demonstração externa para conhecer o produto."
+        description="Acesse a demonstração externa para conhecer o produto."
       >
         <ProjectPreview project={p} />
       </Dialog>
