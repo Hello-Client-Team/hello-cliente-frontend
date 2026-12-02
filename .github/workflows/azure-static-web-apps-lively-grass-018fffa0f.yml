@@ -10,7 +10,25 @@ on:
       - main
 
 jobs:
+  test_job:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    runs-on: ubuntu-latest
+    name: Tipos e testes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verificar tipos
+        run: npm run typecheck
+      - name: Testes automatizados
+        run: npm test
+
   build_and_deploy_job:
+    # Só publica no Azure se os testes passarem.
+    needs: test_job
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
